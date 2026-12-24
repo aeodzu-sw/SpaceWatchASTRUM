@@ -1,1 +1,239 @@
-
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; img-src 'self' https: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests">
+<title>Space Watch ASTRUM online</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:100%; height:100%; height:100dvh; background:#000; overflow:hidden; }
+  body { display:flex; }
+  #left { width:30%; height:100%; height:100dvh; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:10px; background:#000; color:#888; font-family:monospace; font-size:22px; letter-spacing:2px; text-align:left; padding:24px; }
+  #left .small { font-size:14px; letter-spacing:2px; }
+  #left .gap { height:14px; }
+  #left .gap2 { height:112px; }
+  #left a { color:#888; text-decoration:underline; }
+  #left a:active { color:#fff; }
+  #addrCheck { display:none; font-size:11px; letter-spacing:1px; word-break:break-all; color:#888; max-width:240px; }
+  #addrCheck.show { display:block; }
+  #addrNote { display:none; font-size:11px; letter-spacing:1px; color:#888; }
+  #addrNote.show { display:block; }
+  #addrNote b { color:#fff; font-weight:normal; }
+  #right { width:70%; height:100%; height:100dvh; position:relative; background:#000; overflow:hidden; }
+  #stage { position:absolute; inset:0; background:#000; }
+  #dot { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; background:#555; box-shadow:0 0 60px 20px rgba(85,85,85,0.35); width:0px; height:0px; }
+  #orb, .orbX { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; background:#555; box-shadow:0 0 10px 2px rgba(85,85,85,0.6); width:0px; height:0px; z-index:10; }
+  #hit { position:absolute; inset:0; width:100%; height:100%; z-index:15; background:transparent; }
+  #panel { position:absolute; left:50%; bottom:0; transform:translateX(-50%); display:none; flex-direction:column; gap:8px; z-index:20; align-items:center; padding-bottom:8px; width:auto; max-width:96%; }
+  #panel.show { display:flex; }
+  #cycleBtns { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; width:auto; }
+  .cBtn { background:transparent; border:0; color:#888; font-family:monospace; font-size:11px; letter-spacing:1px; padding:6px 8px; cursor:pointer; }
+  .cBtn.on { color:#fff; border:0; background:transparent; }
+  #clickField { width:100%; height:24px; background:transparent; cursor:pointer; }
+  #slidersRow { display:flex; gap:4px; align-items:flex-end; justify-content:center; }
+  .col { width:30px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; }
+  .col .val { color:#888; font-family:monospace; font-size:16px; }
+  .sliderWrap { width:30px; height:54vh; height:54dvh; display:flex; align-items:center; justify-content:center; overflow:visible; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:54vh; width:54dvh; height:40px; background:transparent; transform:rotate(-90deg); transform-origin:center; }
+  input[type=range]::-webkit-slider-runnable-track { height:1px; background:#888; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:#555; margin-top:-5px; }
+  input[type=range]::-moz-range-track { height:1px; background:#555; }
+  input[type=range]::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:#333; border:0; }
+  #yesBtn { background:none; border:0; color:#888; font-family:monospace; font-size:14px; letter-spacing:2px; cursor:pointer; padding:0; text-align:left; }
+  #yesBtn:active { color:#fff; }
+  #botTextBtn { background:none; border:0; color:#888; font-family:monospace; font-size:14px; letter-spacing:2px; cursor:pointer; padding:0; text-align:left; margin-top:18px; }
+  #botTextBtn:active { color:#fff; }
+  #copyBtn { background:none; border:0; color:#888; font-family:monospace; font-size:14px; letter-spacing:2px; cursor:pointer; padding:0; text-align:left; margin-top:10px; }
+  #copyBtn:active { color:#fff; }
+  #botBox { position:fixed; left:16px; bottom:16px; width:300px; max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); background:#000; border:1px solid #333; display:none; flex-direction:column; z-index:100; font-family:monospace; color:#888; }
+  #botBox.show { display:flex; }
+  #botHead { padding:10px 12px; border-bottom:1px solid #333; font-size:13px; letter-spacing:2px; display:flex; justify-content:space-between; align-items:center; flex:0 0 auto; }
+  #botClose { background:none; border:0; color:#888; cursor:pointer; font-size:16px; }
+  #botMsgs { height:260px; flex:1 1 auto; min-height:0; overflow-y:auto; padding:10px 12px; display:flex; flex-direction:column; gap:8px; font-size:13px; line-height:1.4; }
+  .bBot { color:#888; white-space: pre-line; }
+  .bUser { color:#fff; text-align:right; }
+  #botQuick { display:flex; flex-wrap:wrap; gap:6px; padding:10px 12px 12px; flex:0 1 auto; overflow-y:auto; min-height:0; }
+  .bQ { background:none; border:1px solid #333; color:#888; font-family:monospace; font-size:11px; padding:5px 8px; cursor:pointer; }
+  .bQ.opened { color:#fff; border-color:#888; }
+  #copyBox { position:fixed; left:16px; bottom:16px; width:300px; max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); background:#000; border:1px solid #333; display:none; flex-direction:column; z-index:100; font-family:monospace; color:#888; }
+  #copyBox.show { display:flex; }
+  #copyHead { padding:10px 12px; border-bottom:1px solid #333; font-size:13px; letter-spacing:2px; display:flex; justify-content:space-between; align-items:center; flex:0 0 auto; }
+  #copyClose { background:none; border:0; color:#888; cursor:pointer; font-size:16px; }
+  #copyText { padding:12px; font-size:13px; line-height:1.5; flex:1 1 auto; min-height:0; overflow-y:auto; }
+  #yesBox { position:fixed; left:16px; top:16px; bottom:auto; width:300px; max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); background:#000; border:1px solid #333; display:none; flex-direction:column; z-index:100; font-family:monospace; color:#888;}
+  #yesBox.show { display:flex; }
+  #yesHead { padding:10px 12px; border-bottom:1px solid #333; font-size:13px; letter-spacing:2px; display:flex; justify-content:space-between; align-items:center; flex:0 0 auto; }
+  #yesClose { background:none; border:0; color:#888; cursor:pointer; font-size:16px; }
+  #yesMsgs { height:220px; flex:1 1 auto; min-height:0; overflow-y:auto; padding:10px 12px; display:flex; flex-direction:column; gap:8px; font-size:13px; line-height:1.4; }
+  .yBot { color:#888; }
+  .yUser { color:#fff; text-align:right; }
+  #yesAction { padding:10px 12px; border-top:1px solid #333; display:flex; flex-direction:column; gap:6px; flex:0 0 auto; }
+  #yesActionBtn { background:none; border:1px solid #333; color:#fff; font-family:monospace; font-size:13px; letter-spacing:2px; padding:8px; cursor:pointer; }
+  #yesActionBtn:active { background:#222; }
+  #yesActionBtn:disabled { color:#555; border-color:#222; cursor:default; }
+  #yesCount { font-size:13px; letter-spacing:2px; color:#888; }
+  @media (max-width: 768px) {
+    html, body { height:auto; overflow-y:auto; overflow-x:hidden; }
+    body { flex-direction:column; height:auto; }
+    #left { width:100%; height:100dvh; min-height:100dvh; flex:none; }
+    #right { width:100%; height:100dvh; min-height:100dvh; flex:none; }
+  }
+</style>
+</head>
+<body>
+<div id="left">
+  <div>Space Watch</div>
+  <div class="small">ASTRUM</div>
+  <div class="small">online official</div>
+  <div class="gap"></div>
+  <button id="yesBtn">To say YES</button>
+  <div class="small"><a id="btcLink" href="bitcoin:bc1q4wp78gm9gtjffn7vwgmahvuarz89qtnp6zslrj">To Affirm in BTC</a></div>
+  <div class="small" id="addrCheck"></div>
+  <div class="small" id="addrNote">Check first 4 and last 4: <b>bc1q</b> ... <b>zslrj</b></div>
+  <div class="gap2"></div>
+  <button id="botTextBtn">FAQ</button>
+  <button id="copyBtn">© copyright</button>
+</div>
+<div id="right">
+  <div id="stage"><div id="dot"></div><div id="orb"></div><div id="orbMin" class="orbX"></div><div id="orbHour" class="orbX"></div><div id="orbMoon" class="orbX"></div><div id="orbSun" class="orbX"></div><div id="hit"></div></div>
+  <div id="panel">
+    <div id="cycleBtns">
+      <button class="cBtn on" id="btnPulse">PULSE</button>
+      <button class="cBtn on" id="btnSec">SEC</button>
+      <button class="cBtn on" id="btnMin">MIN</button>
+      <button class="cBtn on" id="btnHour">HOUR</button>
+      <button class="cBtn on" id="btnMoon">MOON</button>
+      <button class="cBtn on" id="btnSun">SUN</button>
+    </div>
+    <div id="clickField"></div>
+    <div id="slidersRow">
+      <div class="col"><span class="val" id="v1">30</span><div class="sliderWrap"><input id="s1" type="range" min="1" max="30" value="30" step="1"></div></div>
+      <div class="col"><span class="val" id="v2">0</span><div class="sliderWrap"><input id="s2" type="range" min="0" max="30" value="0" step="1"></div></div>
+      <div class="col"><span class="val" id="v3">30</span><div class="sliderWrap"><input id="s3" type="range" min="1" max="30" value="30" step="1"></div></div>
+      <div class="col"><span class="val" id="v4">0</span><div class="sliderWrap"><input id="s4" type="range" min="0" max="30" value="0" step="1"></div></div>
+      <div class="col"><span class="val" id="v5">60</span><div class="sliderWrap"><input id="s5" type="range" min="0" max="60" value="60" step="1"></div></div>
+    </div>
+  </div>
+</div>
+<div id="botBox">
+  <div id="botHead"><span>FAQ</span><button id="botClose">x</button></div>
+  <div id="botMsgs"><div class="bBot">Welcome. This is Space Watch. Choose a question below.</div></div>
+  <div id="botQuick">
+    <button class="bQ" data-q="about space watch">About Space Watch</button>
+    <button class="bQ" data-q="how use">How use</button>
+    <button class="bQ" data-q="to say yes">To say YES</button>
+    <button class="bQ" data-q="quest">Quest</button>
+    <button class="bQ" data-q="btc address">To Affirm in BTC ( BTC / Adress)</button>
+    <button class="bQ" data-q="ytb instagram github">YTB / INSTAGRAM / GitHub</button>
+    <button class="bQ" data-q="chat faq">Chat FAQ</button>
+    <button class="bQ" data-q="setting">Setting</button>
+    <button class="bQ" data-q="contact">Contact</button>
+    <button class="bQ" data-q="about developer">About developer</button>
+    <button class="bQ" data-q="copyright">Copyright</button>
+    <button class="bQ" data-q="sybank ai">SYBANK &amp; AI</button>
+  </div>
+</div>
+<div id="copyBox">
+  <div id="copyHead"><span>© copyright</span><button id="copyClose">x</button></div>
+  <div id="copyText">© 2026
+http://spacewatchbank.eu.org All content, design, code, concept, and the name Space Watch belong to the author.</div>
+</div>
+<div id="yesBox">
+  <div id="yesHead"><span>To say YES</span><button id="yesClose">x</button></div>
+  <div id="yesMsgs"><div class="yBot">Welcome to Space Watch online official.</div><div class="yBot">Press YES to say yes to the site.</div></div>
+  <div id="yesAction"><button id="yesActionBtn">YES</button><div id="yesCount">Total YES: 0</div></div>
+</div>
+<script>
+  if (location.protocol === 'http:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+  }
+  const BTC_ADDR = 'bc1q4wp78gm9gtjffn7vwgmahvuarz89qtnp6zslrj';
+  const stage = document.getElementById('stage');
+  const dot = document.getElementById('dot');
+  const orb = document.getElementById('orb');
+  const orbMin = document.getElementById('orbMin');
+  const orbHour = document.getElementById('orbHour');
+  const orbMoon = document.getElementById('orbMoon');
+  const orbSun = document.getElementById('orbSun');
+  const hit = document.getElementById('hit');
+  const panel = document.getElementById('panel');
+  const clickField = document.getElementById('clickField');
+  const btcLink = document.getElementById('btcLink');
+  const addrCheck = document.getElementById('addrCheck');
+  const addrNote = document.getElementById('addrNote');
+  if (addrCheck) { addrCheck.textContent = BTC_ADDR.match(/.{1,4}/g).join(' '); }
+  const s1 = document.getElementById('s1'); const s2 = document.getElementById('s2'); const s3 = document.getElementById('s3'); const s4 = document.getElementById('s4'); const s5 = document.getElementById('s5');
+  const v1 = document.getElementById('v1'); const v2 = document.getElementById('v2'); const v3 = document.getElementById('v3'); const v4 = document.getElementById('v4'); const v5 = document.getElementById('v5');
+  let cycleStart = performance.now();
+  let timeOffset = 0; let moonPhaseServer = null; let sunData = null;
+  async function syncInternet(){
+    try{ const r = await fetch('https://worldtimeapi.org/api/timezone/Europe/Amsterdam'); const j = await r.json(); timeOffset = new Date(j.datetime).getTime() - Date.now(); }catch(e){ timeOffset = 0; }
+    try{ const r2 = await fetch('https://api.open-meteo.com/v1/forecast?latitude=52.3676&longitude=4.9041&daily=sunrise,sunset,moon_phase&timezone=Europe%2FAmsterdam&forecast_days=1'); const j2 = await r2.json(); if(j2.daily && j2.daily.sunrise){ sunData = j2.daily; } if(j2.daily && j2.daily.moon_phase){ moonPhaseServer = j2.daily.moon_phase[0]; } }catch(e){ sunData = null; moonPhaseServer = null; }
+  }
+  syncInternet(); setInterval(syncInternet, 600000);
+  function nowSynced(){ return new Date(Date.now() + timeOffset); }
+  let show = { pulse:true, sec:true, min:true, hour:true, moon:true, sun:true };
+  function bindBtn(id, key, el){ document.getElementById(id).addEventListener('click', (e)=>{ e.stopPropagation(); show[key] = !show[key]; document.getElementById(id).classList.toggle('on', show[key]); if(el){ el.style.display = show[key] ? 'block' : 'none'; } if(key==='pulse'){ dot.style.display = show[key] ? 'block' : 'none'; } }); }
+  bindBtn('btnPulse','pulse', null); bindBtn('btnSec','sec', orb); bindBtn('btnMin','min', orbMin); bindBtn('btnHour','hour', orbHour); bindBtn('btnMoon','moon', orbMoon); bindBtn('btnSun','sun', orbSun);
+  function bind(s, v) { s.addEventListener('input', () => { v.textContent = s.value; }); }
+  bind(s1, v1); bind(s2, v2); bind(s3, v3); bind(s4, v4); bind(s5, v5);
+  function placeOrb(el, angle, orbitR, cx, cy, size){ el.style.width = size + 'px'; el.style.height = size + 'px'; el.style.left = (cx + Math.cos(angle) * orbitR) + 'px'; el.style.top = (cy + Math.sin(angle) * orbitR) + 'px'; }
+  function frame(now) {
+    const d1 = parseFloat(s1.value); const d2 = parseFloat(s2.value); const d3 = parseFloat(s3.value); const d4 = parseFloat(s4.value);
+    const total = d1 + d2 + d3 + d4; let t = 0; if (total > 0) t = ((now - cycleStart) / 1000) % total;
+    let phase = 0;
+    if (t < d1) { phase = d1 > 0 ? t / d1 : 1; } else if (t < d1 + d2) { phase = 1; } else if (t < d1 + d2 + d3) { const tt = t - d1 - d2; phase = d3 > 0 ? 1 - (tt / d3) : 0; } else { phase = 0; }
+    const rect = stage.getBoundingClientRect(); const minSide = Math.min(rect.width, rect.height); const maxSize = 0.80 * minSide; const size = phase * maxSize;
+    dot.style.width = size + 'px'; dot.style.height = size + 'px'; dot.style.opacity = 1;
+    const speed = parseFloat(s5.value); const orbitR = 1.10 * (maxSize / 2); const cx = rect.width / 2; const cy = rect.height / 2; const baseSize = 0.07 * maxSize; const dt = nowSynced();
+    if (speed === 0 || !show.sec) { orb.style.display = 'none'; } else { orb.style.display = 'block'; const angle = ((now / 1000) / speed) * Math.PI * 2 + Math.PI/2; placeOrb(orb, angle, orbitR, cx, cy, baseSize); }
+    if (!show.min) { orbMin.style.display = 'none'; } else { orbMin.style.display = 'block'; const m = dt.getMinutes() + dt.getSeconds()/60; const angle = (m / 60) * Math.PI * 2 - Math.PI/2; placeOrb(orbMin, angle, orbitR, cx, cy, baseSize); }
+    if (!show.hour) { orbHour.style.display = 'none'; } else { orbHour.style.display = 'block'; const h = (dt.getHours() % 12) + dt.getMinutes()/60; const angle = (h / 12) * Math.PI * 2 - Math.PI/2; placeOrb(orbHour, angle, orbitR, cx, cy, baseSize); }
+    if (!show.moon) { orbMoon.style.display = 'none'; } else { orbMoon.style.display = 'block'; let moonFrac; if(moonPhaseServer !== null){ moonFrac = moonPhaseServer; } else { const known = Date.UTC(2000,0,6,18,14); const days = (dt.getTime() - known) / 86400000; const synodic = 29.0; moonFrac = ((days % synodic) + synodic) % synodic / synodic; } const angle = moonFrac * Math.PI * 2 + Math.PI/2; placeOrb(orbMoon, angle, orbitR, cx, cy, baseSize); }
+    if (!show.sun) { orbSun.style.display = 'none'; } else { orbSun.style.display = 'block'; const yearStart = new Date(Date.UTC(dt.getFullYear(), 11, 22)); let dayOfYear = (dt.getTime() - yearStart.getTime()) / 86400000; if(dayOfYear < 0){ dayOfYear = dayOfYear + 365; } const sunFrac = (dayOfYear % 365) / 365; const angle = sunFrac * Math.PI * 2 + Math.PI/2; placeOrb(orbSun, angle, orbitR, cx, cy, baseSize); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  hit.addEventListener('click', (e) => { e.stopPropagation(); panel.classList.toggle('show'); });
+  panel.addEventListener('click', (e) => { e.stopPropagation(); });
+  clickField.addEventListener('click', (e) => { e.stopPropagation(); panel.classList.remove('show'); });
+  document.addEventListener('click', () => { panel.classList.remove('show'); });
+  async function copyBtc() { const addr = BTC_ADDR; try { await navigator.clipboard.writeText(addr); btcLink.textContent = 'COPIED'; } catch (err) { window.location.href = 'bitcoin:' + addr; } setTimeout(() => { btcLink.textContent = 'To Affirm in BTC'; }, 2000); }
+  btcLink.addEventListener('click', async (e) => { e.preventDefault(); if (addrCheck) { addrCheck.classList.toggle('show'); } if (addrNote) { addrNote.classList.toggle('show'); } await copyBtc(); });
+  const botTextBtn = document.getElementById('botTextBtn'); const botBox = document.getElementById('botBox'); const botClose = document.getElementById('botClose'); const botMsgs = document.getElementById('botMsgs');
+  function toggleBot(e) { e.stopPropagation(); botBox.classList.toggle('show'); }
+  botTextBtn.addEventListener('click', toggleBot); botClose.addEventListener('click', () => { botBox.classList.remove('show'); }); botBox.addEventListener('click', (e) => { e.stopPropagation(); });
+  const copyBtn = document.getElementById('copyBtn'); const copyBox = document.getElementById('copyBox'); const copyClose = document.getElementById('copyClose');
+  function toggleCopy(e) { e.stopPropagation(); copyBox.classList.toggle('show'); }
+  copyBtn.addEventListener('click', toggleCopy); copyClose.addEventListener('click', () => { copyBox.classList.remove('show'); }); copyBox.addEventListener('click', (e) => { e.stopPropagation(); });
+  const yesBtn = document.getElementById('yesBtn'); const yesBox = document.getElementById('yesBox'); const yesClose = document.getElementById('yesClose'); const yesMsgs = document.getElementById('yesMsgs'); const yesActionBtn = document.getElementById('yesActionBtn'); const yesCount = document.getElementById('yesCount');
+  let yesTotal = 0; try { yesTotal = parseInt(localStorage.getItem('sw_yes_count') || '0', 10) || 0; } catch (e) { yesTotal = 0; }
+  yesCount.textContent = 'Total YES: ' + yesTotal;
+  function toggleYes(e) { e.stopPropagation(); yesBox.classList.toggle('show'); }
+  yesBtn.addEventListener('click', toggleYes); yesClose.addEventListener('click', () => { yesBox.classList.remove('show'); }); yesBox.addEventListener('click', (e) => { e.stopPropagation(); });
+  function addYesMsg(text, cls) { const d = document.createElement('div'); d.className = cls; d.textContent = text; yesMsgs.appendChild(d); yesMsgs.scrollTop = yesMsgs.scrollHeight; }
+  let yesLocked = false;
+  yesActionBtn.addEventListener('click', (e) => { e.stopPropagation(); if (yesLocked) return; yesLocked = true; yesActionBtn.disabled = true; yesTotal = yesTotal + 1; try { localStorage.setItem('sw_yes_count', String(yesTotal)); } catch (err) {} yesCount.textContent = 'Total YES: ' + yesTotal; addYesMsg('YES + 1', 'yUser'); });
+  function addMsg(text, cls) { const d = document.createElement('div'); d.className = cls; d.textContent = text; botMsgs.appendChild(d); botMsgs.scrollTop = botMsgs.scrollHeight; }
+  function botAnswer(q) {
+    const t = q.toLowerCase();
+    if (t.includes('about space watch')) return 'An art project by The SYBANK. No further comment.';
+    if (t.includes('how use')) return 'The use of Space Watch is undertaken at one\'s own responsibility. Content 18+.\n\nSpace Watch is an artistic project. The site offers no medical, financial, or other counsel. The decision concerning use, duration of viewing, and action thereafter rests solely with the visitor.\n\nThe administration bears no responsibility for decisions taken by the visitor upon the basis of the content of this site. The page may be left at any moment.';
+    if (t.includes('to say yes') || t.includes('total yes')) return 'The total beneath the YES button remembers your gesture and shows how many of us there are.';
+    if (t.includes('quest')) return 'Find the dot. Hold the orbit. Keep the silence. The answer shall be found in that which follows.';
+    if (t.includes('btc') || t.includes('address') || t.includes('adress')) return 'Your gratitude for the mere existence of this site. A press upon BTC copies the address. Kindly verify the first four and the last four characters before sending: bc1q ... zslrj.';
+    if (t.includes('ytb') || t.includes('instagram') || t.includes('github')) return 'If you have arrived from these channels, welcome to the space of Space Watch.';
+    if (t.includes('chat faq')) return 'Choose a question, the answer shall appear in the feed.';
+    if (t.includes('setting')) return 'A press upon the black field opens five sliders. The first four govern the cycle of the dot, the fifth: the speed of the orbit.';
+    if (t.includes('contact')) return 'The author does not answer questions.\nDo not write. Do not ask. Do not await a reply.';
+    if (t.includes('about developer')) return 'One author, one gesture, one site.\nOfficial page http://spacewatchbank.eu.org';
+    if (t.includes('copyright')) return '© 2026\nhttp://spacewatchbank.eu.org All content, design, code, concept, and the name Space Watch belong to the author.';
+    if (t.includes('sybank') || t.includes('sybank ai')) return 'The SWapp team says YES to the SYBANK for inspiration in the creation of Space Watch, and to the AI agent for attendance upon the technical part of the art project.\n\nWith respect and gratitude, the SWapp team.';
+    return 'Space Watch, online official. The dot. The orbit. The silence. The site simply is.';
+  }
+  function askBot(q) { if (!q.trim()) return; addMsg(q, 'bUser'); setTimeout(() => { addMsg(botAnswer(q), 'bBot'); }, 300); }
+  document.querySelectorAll('.bQ').forEach(b => { b.addEventListener('click', () => { b.classList.add('opened'); askBot(b.getAttribute('data-q')); }); });
+</script>
+</body>
+</html>
