@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; img-src 'self' https: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests">
-<title>Space Watch ASTRUM online</title>
+<title>Space Watch ASTRUM online official</title>
 <style>
     * { margin:0; padding:0; box-sizing:border-box; }
   html, body { width:100%; height:100%; height:100dvh; background:#000; overflow:hidden; }
@@ -73,6 +73,8 @@
   #yesActionBtn:active { background:#222; }
   #yesActionBtn:disabled { color:#555; border-color:#222; cursor:default; }
   #yesCount { font-size:13px; letter-spacing:2px; color:#888; }
+  #screenStrip { position:fixed; left:0; top:0; width:100%; height:4%; height:4dvh; display:flex; z-index:200; background:transparent; }
+  #fullOn, #fullOff { width:50%; height:100%; background:transparent; border:0; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   @media (max-width: 768px) {
     html, body { height:auto; overflow-y:auto; overflow-x:hidden; }
     body { flex-direction:column; height:auto; }
@@ -82,9 +84,9 @@
 </style>
 </head>
 <body>
+<div id="screenStrip"><button id="fullOn" aria-label="fullscreen"></button><button id="fullOff" aria-label="normal screen"></button></div>
 <div id="left">
   <div>Space Watch</div>
-  <div class="small">ASTRUM</div>
   <div class="small">online official</div>
   <div class="gap"></div>
   <button id="yesBtn">To say YES</button>
@@ -113,6 +115,7 @@
       <div class="col"><span class="val" id="v3">30</span><div class="sliderWrap"><input id="s3" type="range" min="1" max="30" value="30" step="1"></div></div>
       <div class="col"><span class="val" id="v4">0</span><div class="sliderWrap"><input id="s4" type="range" min="0" max="30" value="0" step="1"></div></div>
       <div class="col"><span class="val" id="v5">60</span><div class="sliderWrap"><input id="s5" type="range" min="0" max="60" value="60" step="1"></div></div>
+      <div class="col"><span class="val" id="v6">0</span><div class="sliderWrap"><input id="s6" type="range" min="-30" max="30" value="0" step="1"></div></div>
     </div>
   </div>
 </div>
@@ -163,8 +166,20 @@ http://spacewatchbank.eu.org All content, design, code, concept, and the name Sp
   const addrCheck = document.getElementById('addrCheck');
   const addrNote = document.getElementById('addrNote');
   if (addrCheck) { addrCheck.textContent = BTC_ADDR.match(/.{1,4}/g).join(' '); }
-  const s1 = document.getElementById('s1'); const s2 = document.getElementById('s2'); const s3 = document.getElementById('s3'); const s4 = document.getElementById('s4'); const s5 = document.getElementById('s5');
-  const v1 = document.getElementById('v1'); const v2 = document.getElementById('v2'); const v3 = document.getElementById('v3'); const v4 = document.getElementById('v4'); const v5 = document.getElementById('v5');
+  const s1 = document.getElementById('s1'); const s2 = document.getElementById('s2'); const s3 = document.getElementById('s3'); const s4 = document.getElementById('s4'); const s5 = document.getElementById('s5'); const s6 = document.getElementById('s6');
+  const v1 = document.getElementById('v1'); const v2 = document.getElementById('v2'); const v3 = document.getElementById('v3'); const v4 = document.getElementById('v4'); const v5 = document.getElementById('v5'); const v6 = document.getElementById('v6');
+  const BASE_GREY = 85;
+  function applyBrightness(){
+    const g = Math.round(BASE_GREY * (1 + parseFloat(s6.value) / 100));
+    const c = 'rgb(' + g + ',' + g + ',' + g + ')';
+    dot.style.background = c;
+    dot.style.boxShadow = '0 0 60px 20px rgba(' + g + ',' + g + ',' + g + ',0.35)';
+    [orb, orbMin, orbHour, orbMoon, orbSun].forEach(el => {
+      el.style.background = c;
+      el.style.boxShadow = '0 0 10px 2px rgba(' + g + ',' + g + ',' + g + ',0.6)';
+    });
+  }
+  applyBrightness();
   let cycleStart = performance.now();
   let timeOffset = 0; let moonPhaseServer = null; let sunData = null;
   async function syncInternet(){
@@ -177,7 +192,8 @@ http://spacewatchbank.eu.org All content, design, code, concept, and the name Sp
   function bindBtn(id, key, el){ document.getElementById(id).addEventListener('click', (e)=>{ e.stopPropagation(); show[key] = !show[key]; document.getElementById(id).classList.toggle('on', show[key]); if(el){ el.style.display = show[key] ? 'block' : 'none'; } if(key==='pulse'){ dot.style.display = show[key] ? 'block' : 'none'; } }); }
   bindBtn('btnPulse','pulse', null); bindBtn('btnSec','sec', orb); bindBtn('btnMin','min', orbMin); bindBtn('btnHour','hour', orbHour); bindBtn('btnMoon','moon', orbMoon); bindBtn('btnSun','sun', orbSun);
   function bind(s, v) { s.addEventListener('input', () => { v.textContent = s.value; }); }
-  bind(s1, v1); bind(s2, v2); bind(s3, v3); bind(s4, v4); bind(s5, v5);
+  bind(s1, v1); bind(s2, v2); bind(s3, v3); bind(s4, v4); bind(s5, v5); bind(s6, v6);
+  s6.addEventListener('input', applyBrightness);
   function placeOrb(el, angle, orbitR, cx, cy, size){ el.style.width = size + 'px'; el.style.height = size + 'px'; el.style.left = (cx + Math.cos(angle) * orbitR) + 'px'; el.style.top = (cy + Math.sin(angle) * orbitR) + 'px'; }
   function frame(now) {
     const d1 = parseFloat(s1.value); const d2 = parseFloat(s2.value); const d3 = parseFloat(s3.value); const d4 = parseFloat(s4.value);
@@ -199,6 +215,9 @@ http://spacewatchbank.eu.org All content, design, code, concept, and the name Sp
   panel.addEventListener('click', (e) => { e.stopPropagation(); });
   clickField.addEventListener('click', (e) => { e.stopPropagation(); panel.classList.remove('show'); });
   document.addEventListener('click', () => { panel.classList.remove('show'); });
+  const fullOn = document.getElementById('fullOn'); const fullOff = document.getElementById('fullOff');
+  fullOn.addEventListener('click', (e) => { e.stopPropagation(); if (!document.fullscreenElement && document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen().catch(() => {}); } });
+  fullOff.addEventListener('click', (e) => { e.stopPropagation(); if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(() => {}); } });
   async function copyBtc() { const addr = BTC_ADDR; try { await navigator.clipboard.writeText(addr); btcLink.textContent = 'COPIED'; } catch (err) { window.location.href = 'bitcoin:' + addr; } setTimeout(() => { btcLink.textContent = 'To Affirm in BTC'; }, 2000); }
   btcLink.addEventListener('click', async (e) => { e.preventDefault(); if (addrCheck) { addrCheck.classList.toggle('show'); } if (addrNote) { addrNote.classList.toggle('show'); } await copyBtc(); });
   const botTextBtn = document.getElementById('botTextBtn'); const botBox = document.getElementById('botBox'); const botClose = document.getElementById('botClose'); const botMsgs = document.getElementById('botMsgs');
@@ -225,7 +244,7 @@ http://spacewatchbank.eu.org All content, design, code, concept, and the name Sp
     if (t.includes('btc') || t.includes('address') || t.includes('adress')) return 'Your gratitude for the mere existence of this site. A press upon BTC copies the address. Kindly verify the first four and the last four characters before sending: bc1q ... zslrj.';
     if (t.includes('ytb') || t.includes('instagram') || t.includes('github')) return 'If you have arrived from these channels, welcome to the space of Space Watch.';
     if (t.includes('chat faq')) return 'Choose a question, the answer shall appear in the feed.';
-    if (t.includes('setting')) return 'A press upon the black field opens five sliders. The first four govern the cycle of the dot, the fifth: the speed of the orbit.';
+    if (t.includes('setting')) return 'A press upon the black field opens six sliders. The first four govern the cycle of the dot, the fifth: the speed of the orbit, the sixth: brightness.';
     if (t.includes('contact')) return 'The author does not answer questions.\nDo not write. Do not ask. Do not await a reply.';
     if (t.includes('about developer')) return 'One author, one gesture, one site.\nOfficial page http://spacewatchbank.eu.org';
     if (t.includes('copyright')) return '© 2026\nhttp://spacewatchbank.eu.org All content, design, code, concept, and the name Space Watch belong to the author.';
